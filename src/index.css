@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+@theme {
+  --font-cairo: "Cairo", system-ui, sans-serif;
+  --font-amiri: "Amiri", Georgia, serif;
+  --font-tajawal: "Tajawal", system-ui, sans-serif;
+
+  --color-espresso-950: #110d0b;
+  --color-espresso-900: #191310;
+  --color-espresso-800: #241b17;
+  --color-espresso-700: #342721;
+  --color-espresso-600: #4c3b33;
+
+  --color-parchment-50: #fbf7f0;
+  --color-parchment-100: #f4ecdf;
+  --color-parchment-200: #e7dbc7;
+  --color-parchment-300: #d5c3a7;
+
+  --color-ink-900: #1f1713;
+  --color-ink-700: #3c2f27;
+  --color-ink-500: #6b584b;
+
+  --color-gilt-400: #e2be8a;
+  --color-gilt-500: #cfa365;
+  --color-gilt-600: #b28445;
+
+  --color-wax-crimson: #8a2323;
+  --color-wax-gold: #9a742b;
+  --color-wax-navy: #1f3352;
+  --color-wax-emerald: #1e4b3c;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-espresso-950);
+    color: var(--color-parchment-100);
+    font-family: var(--font-cairo);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-espresso-950);
+    color: var(--color-parchment-100);
+    overflow-x: hidden;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    outline-color: var(--color-gilt-400);
+  }
+}
+
+.font-cairo {
+  font-family: var(--font-cairo);
+}
+
+.font-amiri {
+  font-family: var(--font-amiri);
+}
+
+.font-tajawal {
+  font-family: var(--font-tajawal);
+}
+
+.desk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-color: #140f0c;
+  background-image:
+    radial-gradient(ellipse 70% 55% at 22% 12%, rgba(196, 134, 62, 0.14), transparent 65%),
+    radial-gradient(ellipse 90% 80% at 50% 50%, rgba(17, 13, 11, 0.45), rgba(11, 8, 6, 0.88));
+  pointer-events: none;
+}
+
+.desk-backdrop-img {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.36;
+  filter: saturate(0.85) contrast(1.04);
+  pointer-events: none;
+}
+
+.parchment-surface {
+  background-color: #f4ecdf;
+  background-image:
+    linear-gradient(180deg, rgba(255, 251, 244, 0.55) 0%, rgba(235, 223, 204, 0.35) 100%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 0 0 1px rgba(107, 88, 75, 0.16);
+}
+
+.envelope-stage {
+  perspective: 1400px;
+}
+
+.envelope-body {
+  position: relative;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 32px 72px rgba(0, 0, 0, 0.58),
+    0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54%;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 20;
+}
+
+.envelope-flap.open {
+  transform: rotateX(176deg);
+  z-index: 5;
+}
+
+.envelope-flap-shape {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.envelope-side-left {
+  clip-path: polygon(0 0, 52% 52%, 0 100%);
+}
+
+.envelope-side-right {
+  clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+}
+
+.envelope-bottom-flap {
+  clip-path: polygon(0 100%, 50% 44%, 100% 100%);
+}
+
+.envelope-letter-peek {
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+}
+
+.envelope-letter-peek.rising {
+  transform: translateY(-42%);
+}
+
+@keyframes wax-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.envelope-idle {
+  animation: wax-float 5.5s ease-in-out infinite;
+}
+
+@keyframes shard-burst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.35);
+  }
+}
+
+.wax-shard {
+  position: absolute;
+  pointer-events: none;
+  animation: shard-burst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes wax-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+.wax-crack-ring {
+  animation: wax-ring 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ink-line {
+  opacity: 0;
+  filter: blur(5px);
+  transform: translateY(10px);
+  transition:
+    opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.95s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ink-line.visible {
+  opacity: 1;
+  filter: blur(0px);
+  transform: translateY(0);
+}
+
+@keyframes sheet-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sheet-enter {
+  animation: sheet-enter 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes soft-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.soft-fade {
+  animation: soft-fade 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes cinema-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(16px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+.cinema-stage {
+  background: radial-gradient(
+    ellipse 80% 65% at 50% 35%,
+    rgba(226, 190, 138, 0.14),
+    rgba(12, 9, 7, 0.96) 72%
+  );
+  box-shadow:
+    0 32px 80px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(226, 190, 138, 0.22);
+  animation: cinema-reveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ken-burns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(-1.2%, -1%, 0);
+  }
+}
+
+.portrait-ken-burns {
+  animation: ken-burns 14s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope-idle,
+  .wax-shard,
+  .wax-crack-ring,
+  .sheet-enter,
+  .soft-fade,
+  .cinema-stage,
+  .portrait-ken-burns {
+    animation: none !important;
+  }
+  .envelope-flap,
+  .envelope-letter-peek,
+  .ink-line {
+    transition: none !important;
+    filter: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

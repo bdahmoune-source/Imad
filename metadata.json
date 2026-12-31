@@ -1,0 +1,6 @@
+{
+  "name": "مِرسَال — رسائل متحركة",
+  "description": "أهدِ شعورًا في ظرف مختوم بالشمع يُكسر باللمس ويظهر حبره سطرًا بسطر، مع رابط تتبّع للفتح والرد وصلاحية 90 يومًا.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
