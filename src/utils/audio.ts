@@ -205,10 +205,41 @@ export function startAmbientPreset(presetId: string, targetVolume = 0.28): Ambie
 }
 
 export async function fileToDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
+  const rawDataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ""));
     reader.onerror = () => reject(new Error("read_failed"));
     reader.readAsDataURL(file);
   });
+
+  // Skip compression for animated GIFs or already-small files (< 450KB)
+  if (file.type === "image/gif" || file.size < 450 * 1024) {
+    return rawDataUrl;
+  }
+
+  // Gently resize/compress larger photos so they work smoothly on Vercel/serverless KV
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("img_decode_failed"));
+      el.src = rawDataUrl;
+    });
+
+    const maxDim = 1080;
+    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+    const width = Math.max(1, Math.round(img.width * scale));
+    const height = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return rawDataUrl;
+
+    ctx.drawImage(img, 0, 0, width, height);
+    return canvas.toDataURL("image/jpeg", 0.82);
+  } catch {
+    return rawDataUrl;
+  }
 }
