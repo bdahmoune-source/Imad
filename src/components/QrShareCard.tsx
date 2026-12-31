@@ -61,8 +61,20 @@ export function QrShareCard({
     }
   }
 
+  const isPrivatePreview =
+    typeof window !== "undefined" && window.location.hostname.startsWith("ais-dev-");
+
   return (
     <div className="space-y-6">
+      {isPrivatePreview && (
+        <div
+          role="alert"
+          className="p-4 rounded-xl bg-[#2d1e12]/90 border border-[#cfa365]/45 text-xs text-[#f6dec0] leading-relaxed"
+        >
+          أنت الآن داخل رابط المعاينة الخاص بحسابك (<span dir="ltr">ais-dev</span>)، لذلك لن يفتح هذا الرابط أو رمز QR عند الآخرين. اضغط على <strong>Publish</strong> لنشر التطبيق، ثم افتح الرابط المنشور وأنشئ الرسائل منه لتعمل عند الجميع.
+        </div>
+      )}
+
       {/* Recipient Link Block */}
       <div className="p-4 sm:p-5 rounded-xl bg-[#130e0c] border border-[#3a2c25]">
         <div className="flex items-center justify-between gap-3 mb-2">
